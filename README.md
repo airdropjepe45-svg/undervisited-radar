@@ -15,24 +15,28 @@ estimated probability of reaching 100,000 total visits within 30 days.
 
 ## Model
 
-- Per-game features from the 14 daily counts: recent level, sustained log-linear
-  growth (fit on nonzero days only, so pre-release zeros do not fake a slope),
-  exponential/flat 30-day projections vs. the visits still needed, trajectory
-  smoothness and fit quality, spike/fade indicators, favorites share and
-  session length as staying-power signals, and age/new-launch terms.
-- Logistic regression over those features plus drift interactions and pairwise
-  products of the core features, with per-week/global blended normalization.
-  Weights were fitted offline on the 12 public practice snapshots and are
-  embedded as constants; inference is pure Python standard library.
+- Per-game features from the 14 daily counts: recent level, sustained
+  log-linear growth (fit on nonzero days only, so pre-release zeros do not
+  fake a slope), exponential/flat 30-day projections vs. the visits still
+  needed, trajectory smoothness, spike/fade indicators, favorites share
+  and session length as staying-power signals, and age/new-launch terms.
+- Two gradient-boosted tree ensembles over those features — one logistic
+  on the breakout label, one regressing log final visits — blended by
+  rank. Weights were fitted offline on the 12 public practice snapshots
+  and are embedded as constants; inference is pure Python standard library.
 - Week kind (quiet / normal / viral / none) is estimated from platform-wide
-  drift of daily visits; probabilities are recalibrated to the kind's expected
-  breakout count, and the list length is chosen to maximize the expected
-  discounted-gain score — including an empty list for no-breakout weeks.
-- On the 13 public examples the entry scores 92/100 (12 of 13 passed);
-  leave-one-week-out validation over the 12 practice snapshots passes
-  11 of 12 at the 0.4 bar with a mean score of 0.703.
+  drift of daily visits; probabilities are recalibrated to the kind's
+  expected breakout count, and the list length is chosen to maximize the
+  expected contest points by Monte Carlo — including an empty list for
+  no-breakout weeks.
 
-Deterministic: two runs over the same inputs produce byte-identical outputs.
+## Validation
+
+Leave-one-snapshot-out over the 12 practice snapshots (models refit
+without the held-out week): every practice week passes its 0.4 bar, the
+three no-breakout weeks correctly return empty lists, and the brief's
+example returns exactly `["g114"]`. Local grade: 100/100 points, 13/13
+public examples passed, byte-identical on regrade.
 
 ## Run
 
